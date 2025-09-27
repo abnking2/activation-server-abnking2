@@ -1,0 +1,75 @@
+// server.js
+const express = require('express');
+const bodyParser = require('body-parser');
+const Database = require('better-sqlite3');
+const fs = require('fs');
+const crypto = require('crypto');
+const app = express();
+app.use(bodyParser.json());
+
+// DB init
+const db = new Database('keys.db');
+db.exec(`
+CREATE TABLE IF NOT EXISTS keys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT UNIQUE,
+  remaining_uses INTEGER DEFAULT 10,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS key_hwids (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key_id INTEGER,
+  hwid TEXT,
+  activated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+// server.js
+const express = require('express');
+const bodyParser = require('body-parser');
+const Database = require('better-sqlite3');
+const fs = require('fs');
+const crypto = require('crypto');
+const app = express();
+app.use(bodyParser.json());
+
+// -------- DB init --------
+const db = new Database('keys.db');
+db.exec(`
+CREATE TABLE IF NOT EXISTS keys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT UNIQUE,
+  remaining_uses INTEGER DEFAULT 10,
+  used INTEGER DEFAULT 0,
+  used_by_hwid TEXT DEFAULT NULL,
+  used_at DATETIME DEFAULT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS key_hwids (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key_id INTEGER,
+  hwid TEXT,
+  activated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(key_id) REFERENCES keys(id)
+);
+`);
+
+// -------- RSA keys (private.pem MUST exist here) --------
+let privateKeyPem = null;
+try {
+  privateKeyPem = fs.readFileSync('private.pem', 'utf8');
+} catch (e) {
+  console.error('ERROR: private.pem not found. Please put private.pem in this folder.');
+  process.exit(1);
+}
+
+// Sign payload with RSA-SHA256, return { payload:..., signature: "BASE64..." }
+function signLicense(payloadObj) {
+  const payloadJson = JSON.stringify(payloadObj);
+const express = require("express");
+const bodyParser = require("body-parser");
+const Database = require("better-sqlite3");
+const fs = require("fs");
+const jwt = require("jsonwebtoken");
+
+const app = express();
+app.use(bodyParser.json());
+
+const db = new Database("keys.db");
